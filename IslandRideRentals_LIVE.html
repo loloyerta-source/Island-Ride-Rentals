@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Island Ride Rentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--navy:#0B2033;--navy-mid:#163352;--teal:#0EA47A;--teal-light:#12C491;--teal-dim:#0B8062;--gold:#C9973A;--cream:#F5F0E8;--cream-dark:#EDE6D8;--text-primary:#0B2033;--text-secondary:#4A6580;--text-muted:#8BA3BC;--border:rgba(11,32,51,0.1);--border-strong:rgba(11,32,51,0.18);--danger:#C0392B;--danger-bg:#FDECEA;--success:#0EA47A;--success-bg:#E6F7F2;--warning:#C9973A;--warning-bg:#FDF4E3;--sidebar-w:220px;--radius:10px;--radius-lg:14px;--shadow:0 1px 3px rgba(11,32,51,0.08),0 4px 16px rgba(11,32,51,0.06);--shadow-md:0 4px 12px rgba(11,32,51,0.1),0 12px 32px rgba(11,32,51,0.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-primary);min-height:100vh;display:flex;font-size:14px;line-height:1.5}
+
+/* CONNECT SCREEN */
+.connect-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:0}
+.connect-box{background:white;border-radius:var(--radius-lg);padding:36px 40px;max-width:480px;width:90%;box-shadow:var(--shadow-md)}
+.connect-logo{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.connect-logo-icon{width:44px;height:44px;background:var(--teal);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:22px}
+.connect-logo-name{font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy)}
+.connect-logo-sub{font-size:12px;color:var(--text-muted);margin-top:1px}
+.connect-box h2{font-size:17px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.connect-box p{font-size:13px;color:var(--text-secondary);margin-bottom:20px;line-height:1.6}
+.connect-box label{font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px}
+.connect-box input{width:100%;padding:10px 12px;border:1.5px solid var(--border-strong);border-radius:var(--radius);font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;color:var(--text-primary);margin-bottom:14px}
+.connect-box input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,164,122,0.1)}
+.connect-box input::placeholder{color:var(--text-muted)}
+.connect-err{color:var(--danger);font-size:12.5px;margin-bottom:10px;display:none}
+
+/* LOADING */
+.loading-bar{position:fixed;top:0;left:0;right:0;height:3px;background:var(--teal);z-index:998;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.loading-bar.active{animation:loadpulse 1.2s ease infinite}
+@keyframes loadpulse{0%{transform:scaleX(0)}50%{transform:scaleX(0.7)}100%{transform:scaleX(1)}}
+.sync-indicator{position:fixed;bottom:16px;right:16px;background:white;border:1px solid var(--border);border-radius:30px;padding:7px 14px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;box-shadow:var(--shadow);z-index:90;opacity:0;transition:opacity .3s}
+.sync-indicator.show{opacity:1}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.sync-dot.syncing{animation:syncpulse .8s ease infinite}
+@keyframes syncpulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-dot.error{background:var(--danger)}
+
+.sidebar{width:var(--sidebar-w);background:var(--navy);min-height:100vh;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.sb-header{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.brand-logo{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.brand-icon{width:36px;height:36px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;flex-shrink:0}
+.brand-name{font-family:'DM Serif Display',serif;font-size:16px;color:white}
+.brand-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:1px}
+.fleet-status{padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;gap:5px}
+.fleet-pill{display:flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(255,255,255,0.48)}
+.fleet-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.fleet-pill .dot.booked{background:#E74C3C}
+.nav-g-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:14px 20px 5px;font-weight:500}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,0.52);cursor:pointer;transition:all .15s;font-size:13.5px;border-left:3px solid transparent}
+.ni:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85)}
+.ni.active{background:rgba(14,164,122,0.15);color:var(--teal-light);border-left-color:var(--teal)}
+.ni i{font-size:16px;width:18px;text-align:center;flex-shrink:0}
+.ni .nbadge{margin-left:auto;background:var(--danger);color:white;font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;display:none}
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:white;border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy)}
+.topbar p{font-size:12px;color:var(--text-muted);margin-top:1px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.content{padding:22px 28px;flex:1}
+.section{display:none}.section.active{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.met{background:white;border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.met.navy::before{background:var(--navy)}.met.teal::before{background:var(--teal)}.met.gold::before{background:var(--gold)}.met.danger::before{background:var(--danger)}
+.met-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.met.navy .met-icon{background:rgba(11,32,51,0.08);color:var(--navy)}.met.teal .met-icon{background:var(--success-bg);color:var(--teal)}.met.gold .met-icon{background:var(--warning-bg);color:var(--gold)}.met.danger .met-icon{background:var(--danger-bg);color:var(--danger)}
+.met-label{font-size:11px;color:var(--text-muted);font-weight:500;margin-bottom:3px}
+.met-value{font-size:22px;font-weight:600;color:var(--navy);line-height:1}
+.met-sub{font-size:11px;color:var(--text-muted);margin-top:3px}
+.card{background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;margin-bottom:14px}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--navy)}
+.card-body{padding:18px 20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--cream)}
+th{padding:9px 13px;text-align:left;font-size:11px;font-weight:600;color:var(--text-secondary);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:10px 13px;border-bottom:1px solid var(--border);color:var(--text-primary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--cream)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.b-success{background:var(--success-bg);color:#076B51}.b-danger{background:var(--danger-bg);color:#922B21}.b-warning{background:var(--warning-bg);color:#7D5F1A}.b-gray{background:var(--cream);color:var(--text-secondary);border:1px solid var(--border)}.b-purple{background:#F0EEFE;color:#4A2D9C}.b-navy{background:rgba(11,32,51,0.08);color:var(--navy)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--navy);color:white}.btn-primary:hover{background:var(--navy-mid)}
+.btn-teal{background:var(--teal);color:white}.btn-teal:hover{background:var(--teal-dim)}
+.btn-outline{background:white;color:var(--text-primary);border:1px solid var(--border-strong)}.btn-outline:hover{background:var(--cream)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}.btn-ghost:hover{background:var(--cream)}
+.btn-danger-soft{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(192,57,43,0.2)}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:7px}.btn-xs{padding:3px 8px;font-size:11.5px;border-radius:6px}
+.btn i{font-size:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.flabel{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.fc{padding:9px 11px;border:1.5px solid var(--border-strong);border-radius:var(--radius);font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text-primary);background:white;transition:border-color .15s;outline:none;width:100%}
+.fc:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,164,122,0.1)}
+.fc::placeholder{color:var(--text-muted)}
+textarea.fc{resize:vertical;min-height:68px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,32,51,0.55);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:var(--radius-lg);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-md)}
+.modal-header{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:1}
+.modal-title{font-size:16px;font-weight:600;color:var(--navy)}
+.modal-close{width:28px;height:28px;border-radius:7px;background:var(--cream);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:15px}
+.modal-close:hover{background:var(--cream-dark)}
+.modal-body{padding:18px 22px}
+.modal-footer{padding:12px 22px 18px;display:flex;gap:8px}
+.calc-box{background:linear-gradient(135deg,rgba(11,32,51,0.03),rgba(14,164,122,0.04));border:1.5px solid rgba(14,164,122,0.2);border-radius:var(--radius);padding:13px 15px;margin-bottom:13px}
+.calc-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--text-secondary)}
+.calc-row.tot{font-size:15px;font-weight:600;color:var(--navy);border-top:1px solid rgba(14,164,122,0.2);padding-top:9px;margin-top:5px}
+.search-bar{display:flex;gap:10px;margin-bottom:13px}
+.search-wrap{position:relative;flex:1}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:15px}
+.search-wrap .fc{padding-left:33px}
+.bk-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:9px;box-shadow:var(--shadow)}
+.bk-card.clash{border-color:rgba(192,57,43,0.35);background:#FFFAF9}
+.bk-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:9px}
+.car-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;background:var(--navy)}
+.bk-name{font-size:14px;font-weight:600;color:var(--navy)}
+.bk-meta{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+.bk-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--border)}
+.doc-page{background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);max-width:560px;overflow:hidden;border:1px solid var(--border)}
+.doc-top{background:var(--navy);padding:20px 26px;display:flex;justify-content:space-between;align-items:flex-start}
+.doc-brand-name{font-family:'DM Serif Display',serif;font-size:18px;color:white;display:flex;align-items:center;gap:8px}
+.doc-brand-name i{color:var(--teal-light)}
+.doc-brand-sub{font-size:11px;color:rgba(255,255,255,0.42);margin-top:3px}
+.doc-type-name{font-family:'DM Serif Display',serif;font-size:22px;color:white;text-align:right}
+.doc-type-ref{font-size:11.5px;color:rgba(255,255,255,0.48);text-align:right;margin-top:3px}
+.doc-body{padding:22px 26px}
+.doc-sec-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin:14px 0 7px}
+.doc-bill-box{background:var(--cream);border-radius:var(--radius);padding:11px 14px}
+.doc-bill-name{font-size:15px;font-weight:600;color:var(--navy)}
+.doc-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:var(--text-secondary);border-bottom:1px solid var(--border)}
+.doc-line:last-of-type{border-bottom:none}
+.doc-line .val{color:var(--text-primary);font-weight:500}
+.doc-total-box{background:var(--cream);border-radius:var(--radius);padding:13px 15px;margin-top:11px}
+.doc-total-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);padding:3px 0}
+.doc-total-row.grand{font-size:17px;font-weight:700;color:var(--navy);border-top:1px solid var(--border-strong);padding-top:9px;margin-top:5px}
+.doc-footer{background:var(--cream);padding:12px 26px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);text-align:center}
+.exp-bar-row{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);gap:10px;font-size:13px}
+.exp-bar-label{min-width:88px}
+.exp-bar-track{flex:1;height:7px;background:var(--cream-dark);border-radius:4px;overflow:hidden}
+.exp-bar-fill{height:100%;border-radius:4px;background:var(--navy)}
+.exp-bar-val{min-width:80px;text-align:right;font-weight:600;font-size:12.5px}
+.avatar{width:30px;height:30px;border-radius:50%;background:rgba(11,32,51,0.1);color:var(--navy);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.top-cust-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)}
+.top-cust-row:last-child{border-bottom:none}
+.top-cust-name{min-width:130px;font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-cust-bar{flex:1;height:6px;background:var(--cream-dark);border-radius:3px;overflow:hidden}
+.top-cust-fill{height:100%;border-radius:3px;background:var(--navy)}
+.top-cust-count{min-width:22px;text-align:right;color:var(--text-muted);font-size:12px}
+.mini-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.mini-item:last-child{border-bottom:none}
+.mini-item-name{font-weight:500;color:var(--navy)}
+.mini-item-sub{font-size:11.5px;color:var(--text-muted);margin-top:1px}
+.fleet-card{background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden}
+.fleet-card-header{background:var(--navy);padding:15px 18px;display:flex;justify-content:space-between;align-items:center}
+.fleet-card-plate{font-family:'DM Serif Display',serif;font-size:22px;color:white}
+.fleet-card-model{font-size:12px;color:rgba(255,255,255,0.45);margin-top:2px}
+.fleet-card-body{padding:14px 18px}
+.fleet-stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.fleet-stat:last-child{border-bottom:none}
+.fleet-stat-label{color:var(--text-muted)}
+.fleet-stat-val{font-weight:600;color:var(--navy)}
+.pill-tab{padding:5px 13px;border-radius:20px;font-size:12.5px;cursor:pointer;border:1.5px solid var(--border-strong);background:white;color:var(--text-secondary);font-family:'DM Sans',sans-serif;transition:all .15s}
+.pill-tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.empty-state i{font-size:36px;display:block;margin-bottom:10px;color:var(--border-strong)}
+.clash-alert{background:var(--danger-bg);border:1px solid rgba(192,57,43,0.25);border-radius:var(--radius);padding:9px 13px;margin-bottom:11px;font-size:13px;color:var(--danger);display:flex;gap:7px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- CONNECT SCREEN -->
+<div class="connect-screen" id="connect-screen">
+  <div class="connect-box">
+    <div class="connect-logo">
+      <div class="connect-logo-icon"><i class="ti ti-car"></i></div>
+      <div>
+        <div class="connect-logo-name">Island Ride Rentals</div>
+        <div class="connect-logo-sub">Live Management System</div>
+      </div>
+    </div>
+    <h2>Connect to your database</h2>
+    <p>Paste your Google Apps Script Web App URL below. All data will sync live across all devices.</p>
+    <label>Apps Script URL</label>
+    <input type="text" id="api-url-input" placeholder="https://script.google.com/macros/s/…/exec">
+    <div class="connect-err" id="connect-err">Could not connect. Check the URL and try again.</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="connectToSheet()"><i class="ti ti-plug"></i>Connect & Load Data</button>
+  </div>
+</div>
+
+<div class="loading-bar" id="loading-bar"></div>
+<div class="sync-indicator" id="sync-indicator"><span class="sync-dot" id="sync-dot"></span><span id="sync-text">Synced</span></div>
+
+<div class="sidebar">
+  <div class="sb-header">
+    <div class="brand-logo">
+      <div class="brand-icon"><i class="ti ti-car"></i></div>
+      <div class="brand-name" id="sb-brand-name">Island Rides</div>
+    </div>
+    <div class="brand-sub" id="sb-brand-sub">Port Vila, Vanuatu</div>
+  </div>
+  <div class="fleet-status" id="sb-fleet"><div class="fleet-pill"><span class="dot"></span>Loading…</div></div>
+  <div class="nav-g-label">Main</div>
+  <div class="ni active" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+  <div class="ni" onclick="nav('bookings',this)"><i class="ti ti-calendar-event"></i>Bookings<span class="nbadge" id="nb-bk">0</span></div>
+  <div class="ni" onclick="nav('rentals',this)"><i class="ti ti-file-text"></i>Rentals</div>
+  <div class="ni" onclick="nav('customers',this)"><i class="ti ti-users"></i>Customers</div>
+  <div class="nav-g-label">Finance</div>
+  <div class="ni" onclick="nav('expenses',this)"><i class="ti ti-receipt-2"></i>Expenses</div>
+  <div class="ni" onclick="nav('newrental',this)"><i class="ti ti-plus"></i>New Rental</div>
+  <div class="nav-g-label">Documents</div>
+  <div class="ni" onclick="nav('invoice',this)"><i class="ti ti-file-invoice"></i>Invoice</div>
+  <div class="ni" onclick="nav('quotation',this)"><i class="ti ti-file-description"></i>Quotation</div>
+  <div class="ni" onclick="nav('fleet',this)"><i class="ti ti-car-garage"></i>Fleet</div>
+  <div class="nav-g-label">System</div>
+  <div class="ni" onclick="nav('settings',this)"><i class="ti ti-settings"></i>Settings</div>
+  <div class="ni" onclick="disconnectSheet()" style="margin-top:auto"><i class="ti ti-plug-x"></i>Disconnect</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div><h1 id="page-title">Dashboard</h1><p id="page-sub">Live data from Google Sheets</p></div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div class="content">
+
+    <div class="section active" id="s-dashboard">
+      <div class="metrics-grid">
+        <div class="met navy"><div class="met-icon"><i class="ti ti-cash"></i></div><div class="met-label">Total Revenue</div><div class="met-value" id="d-rev">—</div><div class="met-sub" id="d-rev-cur">VT all-time</div></div>
+        <div class="met danger"><div class="met-icon"><i class="ti ti-alert-circle"></i></div><div class="met-label">Outstanding</div><div class="met-value" id="d-out">—</div><div class="met-sub">VT unpaid</div></div>
+        <div class="met teal"><div class="met-icon"><i class="ti ti-file-text"></i></div><div class="met-label">Total Rentals</div><div class="met-value" id="d-ren">—</div><div class="met-sub">registered</div></div>
+        <div class="met gold"><div class="met-icon"><i class="ti ti-users"></i></div><div class="met-label">Customers</div><div class="met-value" id="d-cust">—</div><div class="met-sub">in database</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">Outstanding Payments</span><span class="badge b-danger" id="d-out-cnt">0</span></div><div class="card-body" id="d-out-list"><div class="empty-state"><i class="ti ti-check"></i><p>All settled</p></div></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Upcoming Bookings</span><button class="btn btn-teal btn-sm" onclick="nav('bookings',null)"><i class="ti ti-plus"></i>New</button></div><div class="card-body" id="d-bk-list"><div class="empty-state"><i class="ti ti-calendar"></i><p>No bookings</p></div></div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Top Customers</span></div><div class="card-body" id="d-top"><div class="empty-state"><i class="ti ti-users"></i><p>No data yet</p></div></div></div>
+    </div>
+
+    <div class="section" id="s-bookings"><div id="bk-banners"></div><div id="bk-list"></div></div>
+
+    <div class="section" id="s-rentals">
+      <div class="search-bar">
+        <div class="search-wrap"><i class="ti ti-search"></i><input type="text" class="fc" id="r-search" placeholder="Search rentals…" oninput="renderRentals()"></div>
+        <select class="fc" id="r-filter" onchange="renderRentals()" style="width:160px"><option value="">All</option><option value="out">Outstanding</option><option value="settled">Settled</option></select>
+      </div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Customer</th><th>Plate</th><th>Date Out</th><th>Date In</th><th>Days</th><th>Total</th><th>Balance</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="r-tbody"></tbody>
+      </table></div></div>
+    </div>
+
+    <div class="section" id="s-customers">
+      <div class="search-bar"><div class="search-wrap"><i class="ti ti-search"></i><input type="text" class="fc" id="c-search" placeholder="Search customers…" oninput="renderCusts()"></div></div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Rentals</th><th></th></tr></thead>
+        <tbody id="c-tbody"></tbody>
+      </table></div></div>
+    </div>
+
+    <div class="section" id="s-expenses">
+      <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="met navy"><div class="met-icon"><i class="ti ti-receipt-2"></i></div><div class="met-label">Total Expenses</div><div class="met-value" id="e-tot">—</div><div class="met-sub">VT</div></div>
+        <div class="met teal"><div class="met-icon"><i class="ti ti-trending-up"></i></div><div class="met-label">Net Profit</div><div class="met-value" id="e-prof">—</div><div class="met-sub">VT estimated</div></div>
+        <div class="met gold"><div class="met-icon"><i class="ti ti-chart-pie"></i></div><div class="met-label">Largest Category</div><div class="met-value" id="e-topcat" style="font-size:15px">—</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">By Category</span></div><div class="card-body" id="e-cats"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Recent</span></div><div class="card-body" id="e-recent"></div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">All Expenses</span></div><div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Car</th><th>Amount</th></tr></thead>
+        <tbody id="e-tbody"></tbody>
+      </table></div></div>
+    </div>
+
+    <div class="section" id="s-newrental">
+      <div class="card">
+        <div class="card-header" style="background:var(--navy);border-radius:var(--radius-lg) var(--radius-lg) 0 0"><span class="card-title" style="color:white">New Rental</span></div>
+        <div class="card-body">
+          <div class="form-grid"><div class="fg"><label class="flabel">Customer</label><select class="fc" id="nr-cust" onchange="nrAutoFill()"></select></div><div class="fg"><label class="flabel">Name (if not listed)</label><input type="text" class="fc" id="nr-cust-name" placeholder="Type name directly"></div></div>
+          <div class="form-grid"><div class="fg"><label class="flabel">Contact</label><input type="text" class="fc" id="nr-contact" placeholder="Phone"></div><div class="fg"><label class="flabel">Car</label><select class="fc" id="nr-car"></select></div></div>
+          <div class="form-grid"><div class="fg"><label class="flabel">Rate</label><select class="fc" id="nr-type" onchange="calcNR()"><option value="full">Standard — 12,000 VT/day</option><option value="half">Premium — 15,000 VT/day</option></select></div><div class="fg"><label class="flabel">Staff in-charge</label><input type="text" class="fc" id="nr-staff"></div></div>
+          <div class="form-grid"><div class="fg"><label class="flabel">Date out</label><input type="date" class="fc" id="nr-dout" onchange="calcNR()"></div><div class="fg"><label class="flabel">Date returned</label><input type="date" class="fc" id="nr-din" onchange="calcNR()"></div></div>
+          <div class="form-grid"><div class="fg"><label class="flabel">Deposit paid (VT)</label><input type="number" class="fc" id="nr-dep" placeholder="0" oninput="calcNR()"></div><div class="fg"><label class="flabel">Notes</label><input type="text" class="fc" id="nr-notes"></div></div>
+          <div class="calc-box">
+            <div class="calc-row"><span>Days</span><span id="nr-d">—</span></div>
+            <div class="calc-row"><span>Rate</span><span id="nr-rate">—</span></div>
+            <div class="calc-row"><span>Total</span><span id="nr-tot">—</span></div>
+            <div class="calc-row"><span>Deposit</span><span id="nr-depo">—</span></div>
+            <div class="calc-row tot"><span>Balance due</span><span id="nr-bal">—</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="saveNR()"><i class="ti ti-check"></i>Save Rental</button>
+            <button class="btn btn-outline" onclick="buildDoc('invoice')"><i class="ti ti-file-invoice"></i>Invoice</button>
+            <button class="btn btn-outline" onclick="buildDoc('quotation')"><i class="ti ti-file-description"></i>Quotation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="s-invoice">
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <select class="fc" id="inv-sel" onchange="loadDocSel('invoice')" style="max-width:260px"></select>
+        <button class="btn btn-primary" onclick="printDoc('inv-content')"><i class="ti ti-printer"></i>Print / PDF</button>
+      </div>
+      <div id="inv-area"></div>
+    </div>
+
+    <div class="section" id="s-quotation">
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <select class="fc" id="quot-bk-sel" onchange="loadDocFromBk()" style="max-width:260px"></select>
+        <select class="fc" id="quot-r-sel" onchange="loadDocSel('quotation')" style="max-width:260px"></select>
+        <button class="btn btn-primary" onclick="printDoc('quot-content')"><i class="ti ti-printer"></i>Print / PDF</button>
+      </div>
+      <div id="quot-area"></div>
+    </div>
+
+    <div class="section" id="s-fleet">
+      <div id="fl-cards" class="grid-2" style="margin-bottom:14px"></div>
+      <div class="card"><div class="card-header"><span class="card-title">Rental history</span><div style="display:flex;gap:5px" id="fl-tabs"></div></div><div class="table-wrap" id="fl-hist"></div></div>
+    </div>
+
+    <div class="section" id="s-settings">
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">Business Details</span></div>
+          <div class="card-body">
+            <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:13px"><div class="fg"><label class="flabel">Business name</label><input type="text" class="fc" id="st-bizname"></div></div>
+            <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:13px"><div class="fg"><label class="flabel">Location</label><input type="text" class="fc" id="st-location"></div></div>
+            <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:13px"><div class="fg"><label class="flabel">Phone</label><input type="text" class="fc" id="st-phone"></div></div>
+            <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:0"><div class="fg"><label class="flabel">Currency label</label><input type="text" class="fc" id="st-currency" placeholder="VT"></div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Rental Rates</span></div>
+          <div class="card-body">
+            <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:13px"><div class="fg"><label class="flabel">Standard rate (per day)</label><input type="number" class="fc" id="st-rate-full"></div></div>
+            <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:0"><div class="fg"><label class="flabel">Premium rate (per day)</label><input type="number" class="fc" id="st-rate-half"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Fleet — Cars</span><button class="btn btn-teal btn-sm" onclick="openAddCarModal()"><i class="ti ti-plus"></i>Add Car</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Plate</th><th>Make & Model</th><th>Year</th><th></th></tr></thead>
+          <tbody id="cars-tbody"></tbody>
+        </table></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()"><i class="ti ti-check"></i>Save Settings</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="m-booking">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="bk-modal-title">New Booking</span><button class="modal-close" onclick="closeModal('m-booking')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="fg"><label class="flabel">Customer</label><select class="fc" id="bk-cust" onchange="bkAutoContact()"></select></div><div class="fg"><label class="flabel">Name (if not listed)</label><input type="text" class="fc" id="bk-cust-name"></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Contact</label><input type="text" class="fc" id="bk-contact"></div><div class="fg"><label class="flabel">Car</label><select class="fc" id="bk-car" onchange="checkClash()"></select></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Rate</label><select class="fc" id="bk-type"><option value="full">Standard</option><option value="half">Premium</option></select></div><div class="fg"></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Date from</label><input type="date" class="fc" id="bk-from" onchange="checkClash()"></div><div class="fg"><label class="flabel">Date to</label><input type="date" class="fc" id="bk-to" onchange="checkClash()"></div></div>
+      <div class="fg" style="margin-bottom:11px"><label class="flabel">Notes</label><textarea class="fc" id="bk-notes" rows="2"></textarea></div>
+      <div id="bk-clash-warn"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveBk()"><i class="ti ti-check"></i>Save</button><button class="btn btn-ghost" onclick="closeModal('m-booking')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-cust">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Customer</span><button class="modal-close" onclick="closeModal('m-cust')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="fg"><label class="flabel">Full name</label><input type="text" class="fc" id="cm-name"></div><div class="fg"><label class="flabel">Contact</label><input type="text" class="fc" id="cm-contact"></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Email</label><input type="email" class="fc" id="cm-email"></div><div class="fg"><label class="flabel">License / ID</label><input type="text" class="fc" id="cm-lic"></div></div>
+      <div class="fg"><label class="flabel">Address</label><input type="text" class="fc" id="cm-addr"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveCust()"><i class="ti ti-check"></i>Save</button><button class="btn btn-ghost" onclick="closeModal('m-cust')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-expense">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Record Expense</span><button class="modal-close" onclick="closeModal('m-expense')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="fg"><label class="flabel">Date</label><input type="date" class="fc" id="ex-date"></div><div class="fg"><label class="flabel">Category</label><select class="fc" id="ex-cat"><option>Fuel</option><option>Maintenance</option><option>Insurance</option><option>Registration</option><option>Cleaning</option><option>Spare parts</option><option>Staff</option><option>Other</option></select></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Description</label><input type="text" class="fc" id="ex-desc"></div><div class="fg"><label class="flabel">Amount</label><input type="number" class="fc" id="ex-amt"></div></div>
+      <div class="fg"><label class="flabel">Car (optional)</label><select class="fc" id="ex-car"><option value="">— general —</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveExp()"><i class="ti ti-check"></i>Save</button><button class="btn btn-ghost" onclick="closeModal('m-expense')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-edit">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Edit Rental <span id="edit-rid" style="color:var(--text-muted);font-weight:400"></span></span><button class="modal-close" onclick="closeModal('m-edit')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="fg"><label class="flabel">Customer name</label><input type="text" class="fc" id="em-name"></div><div class="fg"><label class="flabel">Contact</label><input type="text" class="fc" id="em-contact"></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Car</label><select class="fc" id="em-car"></select></div><div class="fg"><label class="flabel">Rate</label><select class="fc" id="em-type" onchange="calcEdit()"><option value="full">Standard</option><option value="half">Premium</option></select></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Date out</label><input type="date" class="fc" id="em-dout" onchange="calcEdit()"></div><div class="fg"><label class="flabel">Date returned</label><input type="date" class="fc" id="em-din" onchange="calcEdit()"></div></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Deposit paid</label><input type="number" class="fc" id="em-dep" oninput="calcEdit()"></div><div class="fg"><label class="flabel">Staff</label><input type="text" class="fc" id="em-staff"></div></div>
+      <div class="fg" style="margin-bottom:11px"><label class="flabel">Notes</label><textarea class="fc" id="em-notes" rows="2"></textarea></div>
+      <div class="calc-box"><div class="calc-row"><span>Days</span><span id="em-d">—</span></div><div class="calc-row"><span>Total</span><span id="em-tot">—</span></div><div class="calc-row"><span>Deposit</span><span id="em-depo">—</span></div><div class="calc-row tot"><span>Balance</span><span id="em-bal">—</span></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveEdit()"><i class="ti ti-check"></i>Save</button><button class="btn btn-ghost" onclick="closeModal('m-edit')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-car">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header"><span class="modal-title">Add Car</span><button class="modal-close" onclick="closeModal('m-car')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="fg" style="margin-bottom:13px"><label class="flabel">Plate / ID</label><input type="text" class="fc" id="car-plate" placeholder="e.g. H26575"></div>
+      <div class="form-grid"><div class="fg"><label class="flabel">Make & Model</label><input type="text" class="fc" id="car-model" placeholder="Toyota Hilux"></div><div class="fg"><label class="flabel">Year</label><input type="text" class="fc" id="car-year" placeholder="2026"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveCar()"><i class="ti ti-check"></i>Add Car</button><button class="btn btn-ghost" onclick="closeModal('m-car')">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+// ---- CONFIG ----
+let API_URL = localStorage.getItem('irr_api_url') || '';
+
+// ---- STATE ----
+let settings={bizName:'Island Ride Rentals',location:'Port Vila, Vanuatu',phone:'+678 7783674',currency:'VT',rateFullDay:12000,rateHalfDay:15000};
+let cars=[], rentals=[], customers=[], expenses=[], bookings=[];
+let editingRid=null, bkEditIdx=null, pendingDoc=null;
+
+// ---- API ----
+function setSync(state, text) {
+  const ind = document.getElementById('sync-indicator');
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.className = 'sync-dot' + (state === 'syncing' ? ' syncing' : state === 'error' ? ' error' : '');
+  txt.textContent = text;
+  ind.classList.add('show');
+  if (state === 'ok') setTimeout(() => ind.classList.remove('show'), 2000);
+}
+
+async function api(params) {
+  const url = new URL(API_URL);
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, typeof v === 'object' ? JSON.stringify(v) : v));
+  const res = await fetch(url.toString());
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+async function loadAll() {
+  setSync('syncing', 'Loading…');
+  const data = await api({action: 'read'});
+  rentals = (data.rentals || []).map(r => ({...r, out: Number(r.out)||0, ret: Number(r.ret)||0, days: Number(r.days)||0, rate: Number(r.rate)||0, total: Number(r.total)||0, deposit: Number(r.deposit)||0, balance: Number(r.balance)||0}));
+  customers = (data.customers || []).map(c => ({...c, rentals: Number(c.rentals)||0}));
+  expenses = (data.expenses || []).map(e => ({...e, amt: Number(e.amt)||0}));
+  bookings = data.bookings || [];
+  if (data.settings) {
+    settings = {...settings, ...data.settings};
+    settings.rateFullDay = Number(settings.rateFullDay)||12000;
+    settings.rateHalfDay = Number(settings.rateHalfDay)||15000;
+  }
+  // cars stored in settings as JSON string
+  if (settings.carsJson) { try { cars = JSON.parse(settings.carsJson); } catch(e) { cars = []; } }
+  setSync('ok', 'Synced');
+  updateBrandUI();
+  populateCustDrops();
+  populateCarDrops();
+  initDash();
+}
+
+async function connectToSheet() {
+  const url = document.getElementById('api-url-input').value.trim();
+  if (!url || !url.includes('script.google.com')) {
+    document.getElementById('connect-err').style.display = 'block';
+    return;
+  }
+  API_URL = url;
+  document.getElementById('connect-err').style.display = 'none';
+  document.getElementById('loading-bar').classList.add('active');
+  try {
+    localStorage.setItem('irr_api_url', url);
+    await loadAll();
+    document.getElementById('connect-screen').style.display = 'none';
+  } catch(e) {
+    document.getElementById('connect-err').textContent = 'Could not connect: ' + e.message;
+    document.getElementById('connect-err').style.display = 'block';
+    localStorage.removeItem('irr_api_url');
+  }
+  document.getElementById('loading-bar').classList.remove('active');
+}
+
+function disconnectSheet() {
+  if (!confirm('Disconnect from Google Sheets?')) return;
+  localStorage.removeItem('irr_api_url');
+  location.reload();
+}
+
+async function pushRow(sheet, data) {
+  setSync('syncing', 'Saving…');
+  try {
+    await api({action: 'write', sheet, data});
+    setSync('ok', 'Saved');
+  } catch(e) { setSync('error', 'Save failed'); throw e; }
+}
+
+async function updateRow(sheet, id, data) {
+  setSync('syncing', 'Updating…');
+  try {
+    await api({action: 'update', sheet, id, data});
+    setSync('ok', 'Updated');
+  } catch(e) { setSync('error', 'Update failed'); throw e; }
+}
+
+// ---- HELPERS ----
+const eB=new Date(1899,11,30);
+function exDt(n){if(!n)return null;return new Date(eB.getTime()+n*86400000);}
+function fD(n){const d=exDt(n);if(!d)return'—';return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function toEx(s){if(!s)return 0;return Math.round((new Date(s)-eB)/86400000);}
+function toDS(n){if(!n)return'';const d=exDt(n);return d?d.toISOString().split('T')[0]:'';}
+function ini(n){const p=(n||'?').trim().split(' ');return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();}
+function cur(){return settings.currency||'VT';}
+function rate(type){return type==='half'?Number(settings.rateHalfDay):Number(settings.rateFullDay);}
+function uid(){return Date.now().toString(36).toUpperCase();}
+
+function updateBrandUI(){
+  document.getElementById('sb-brand-name').textContent=settings.bizName||'Car Rental';
+  document.getElementById('sb-brand-sub').textContent=settings.location||'';
+}
+
+// ---- NAV ----
+const pageMeta={dashboard:{title:'Dashboard',sub:'Live data from Google Sheets'},bookings:{title:'Bookings',sub:'Upcoming reservations'},rentals:{title:'Rental Register',sub:'All rental records'},customers:{title:'Customers',sub:'Customer database'},expenses:{title:'Expenses',sub:'Track costs'},newrental:{title:'New Rental',sub:'Record a new rental'},invoice:{title:'Invoice',sub:'Generate invoices'},quotation:{title:'Quotation',sub:'Generate quotations'},fleet:{title:'Fleet',sub:'Car details and history'},settings:{title:'Settings',sub:'Configure your business'}};
+const tbBtns={bookings:'<button class="btn btn-teal" onclick="openBkModal(null)"><i class="ti ti-plus"></i>New Booking</button>',customers:'<button class="btn btn-teal" onclick="document.getElementById(\'m-cust\').classList.add(\'open\')"><i class="ti ti-plus"></i>Add Customer</button>',expenses:'<button class="btn btn-teal" onclick="openExpModal()"><i class="ti ti-plus"></i>Record Expense</button>',rentals:'<button class="btn btn-teal" onclick="nav(\'newrental\',null)"><i class="ti ti-plus"></i>New Rental</button>'};
+
+function nav(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  if(el)el.classList.add('active');else document.querySelectorAll('.ni').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'"+id+"'"))n.classList.add('active');});
+  const m=pageMeta[id]||{title:id,sub:''};
+  document.getElementById('page-title').textContent=m.title;
+  document.getElementById('page-sub').textContent=m.sub;
+  document.getElementById('topbar-actions').innerHTML=tbBtns[id]||'';
+  ({dashboard:initDash,bookings:renderBks,rentals:renderRentals,customers:renderCusts,expenses:renderExp,newrental:initNR,invoice:()=>initDocSel('invoice'),quotation:()=>initDocSel('quotation'),fleet:initFleet,settings:initSettings})[id]?.();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function populateCustDrops(){
+  const opts='<option value="">— select customer —</option>'+customers.map(c=>`<option value="${c.id}" data-contact="${c.contact}">${c.name}</option>`).join('');
+  ['nr-cust','bk-cust'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+}
+function populateCarDrops(){
+  const opts='<option value="">— select car —</option>'+cars.map(c=>`<option value="${c.plate}">${c.plate}${c.model?' · '+c.model:''}</option>`).join('');
+  ['nr-car','bk-car','em-car'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+  const exc=document.getElementById('ex-car');
+  if(exc)exc.innerHTML='<option value="">— general —</option>'+cars.map(c=>`<option value="${c.plate}">${c.plate}</option>`).join('');
+}
+
+// ---- DASHBOARD ----
+function initDash(){
+  const outR=rentals.filter(r=>r.balance>0);
+  const totalRev=rentals.reduce((s,r)=>s+r.total,0);
+  document.getElementById('d-rev').textContent=totalRev.toLocaleString();
+  document.getElementById('d-out').textContent=outR.reduce((s,r)=>s+r.balance,0).toLocaleString();
+  document.getElementById('d-ren').textContent=rentals.length;
+  document.getElementById('d-cust').textContent=customers.length;
+  document.getElementById('d-out-cnt').textContent=outR.length+' unpaid';
+  document.getElementById('d-out-list').innerHTML=outR.length?outR.slice(0,6).map(r=>`<div class="mini-item"><div><div class="mini-item-name">${r.name.split(' ').slice(0,2).join(' ')}</div><div class="mini-item-sub">${r.id} · ${r.plate}</div></div><span class="badge b-danger">${r.balance.toLocaleString()} ${cur()}</span></div>`).join(''):'<div class="empty-state"><i class="ti ti-check"></i><p>All settled</p></div>';
+  const pend=bookings.filter(b=>b.status==='pending');
+  document.getElementById('d-bk-list').innerHTML=pend.length?pend.slice(0,4).map(b=>`<div class="mini-item"><div><div class="mini-item-name">${b.name}</div><div class="mini-item-sub">${b.car} · ${b.from}→${b.to||'?'}</div></div><span class="badge b-purple">Booked</span></div>`).join(''):'<div class="empty-state"><i class="ti ti-calendar"></i><p>No bookings</p></div>';
+  const sorted=[...customers].sort((a,b)=>b.rentals-a.rentals).filter(c=>c.rentals>0).slice(0,6);const mx=sorted[0]?.rentals||1;
+  document.getElementById('d-top').innerHTML=sorted.length?sorted.map(c=>`<div class="top-cust-row"><div class="avatar">${ini(c.name)}</div><div class="top-cust-name">${c.name.split(' ').slice(0,2).join(' ')}</div><div class="top-cust-bar"><div class="top-cust-fill" style="width:${Math.round(c.rentals/mx*100)}%"></div></div><div class="top-cust-count">${c.rentals}</div></div>`).join(''):'<div class="empty-state"><i class="ti ti-users"></i><p>No data yet</p></div>';
+  document.getElementById('sb-fleet').innerHTML=cars.length?cars.map(c=>{const booked=bookings.some(b=>b.car===c.plate&&b.status==='pending');return`<div class="fleet-pill"><span class="dot ${booked?'booked':''}"></span>${c.plate} · ${booked?'Booked':'Available'}</div>`;}).join(''):'<div class="fleet-pill"><span class="dot"></span>No cars added</div>';
+  const nb=pend.length;const badge=document.getElementById('nb-bk');badge.textContent=nb;badge.style.display=nb?'inline':'none';
+}
+
+// ---- BOOKINGS ----
+function datesOverlap(f1,t1,f2,t2){return f1<=(t2||f2)&&(t1||f1)>=(f2);}
+function renderBks(){
+  populateCustDrops();populateCarDrops();
+  const pend=bookings.filter(b=>b.status==='pending');
+  const clashes=[];
+  pend.forEach((b,i)=>{pend.forEach((b2,j)=>{if(j<=i||b.car!==b2.car)return;if(datesOverlap(b.from,b.to||b.from,b2.from,b2.to||b2.from))clashes.push(`${b.name} & ${b2.name} on ${b.car}`);});});
+  document.getElementById('bk-banners').innerHTML=clashes.map(c=>`<div style="background:var(--warning-bg);color:#7D5F1A;border:1px solid rgba(201,151,58,0.3);border-radius:var(--radius);padding:10px 14px;margin-bottom:10px;font-size:13px;display:flex;gap:8px"><i class="ti ti-alert-triangle"></i>Clash: <strong>${c}</strong></div>`).join('');
+  document.getElementById('bk-list').innerHTML=bookings.length?bookings.map((b,i)=>{
+    const isClash=b.status==='pending'&&pend.some(b2=>b!==b2&&b.car===b2.car&&datesOverlap(b.from,b.to||b.from,b2.from,b2.to||b2.from));
+    return`<div class="bk-card ${isClash?'clash':''}">
+      <div class="bk-top">
+        <span class="car-dot"></span>
+        <div style="flex:1;min-width:0">
+          <div class="bk-name">${b.name}</div>
+          <div class="bk-meta">${b.car||'—'} &nbsp;·&nbsp; ${b.from} → ${b.to||'open'} &nbsp;·&nbsp; ${b.type==='half'?'Premium':'Standard'}</div>
+          ${b.notes?`<div style="font-size:12px;color:var(--text-muted);margin-top:2px;font-style:italic">${b.notes}</div>`:''}
+        </div>
+        <span class="badge ${b.status==='used'?'b-success':b.status==='cancelled'?'b-danger':'b-purple'}">${b.status==='used'?'Converted':b.status==='cancelled'?'Cancelled':'Pending'}</span>
+      </div>
+      ${b.status==='pending'?`<div class="bk-actions">
+        <button class="btn btn-sm btn-teal" onclick="convertBk(${i})"><i class="ti ti-check"></i>Mark as used → Rental</button>
+        <button class="btn btn-sm btn-outline" onclick="bkQuot(${i})"><i class="ti ti-file-description"></i>Quotation</button>
+        <button class="btn btn-sm btn-ghost" onclick="openBkModal(${i})"><i class="ti ti-edit"></i>Edit</button>
+        <button class="btn btn-sm btn-danger-soft" onclick="cancelBk(${i})">Cancel</button>
+      </div>`:b.status==='used'?`<div style="padding-top:9px;font-size:12.5px;color:var(--text-muted)">Converted → <strong>${b.rentalId||''}</strong></div>`:''}
+    </div>`;}).join(''):'<div class="empty-state" style="padding:60px"><i class="ti ti-calendar-event"></i><p>No bookings yet</p></div>';
+}
+function openBkModal(idx){
+  bkEditIdx=idx!=null?idx:null;
+  document.getElementById('bk-modal-title').textContent=idx!=null?'Edit Booking':'New Booking';
+  populateCustDrops();populateCarDrops();
+  if(idx!=null){const b=bookings[idx];document.getElementById('bk-cust').value=b.custId||'';document.getElementById('bk-cust-name').value='';document.getElementById('bk-contact').value=b.contact||'';document.getElementById('bk-car').value=b.car||'';document.getElementById('bk-type').value=b.type||'full';document.getElementById('bk-from').value=b.from||'';document.getElementById('bk-to').value=b.to||'';document.getElementById('bk-notes').value=b.notes||'';}
+  else{document.getElementById('bk-from').value=new Date().toISOString().split('T')[0];['bk-contact','bk-to','bk-notes','bk-cust-name'].forEach(id=>document.getElementById(id).value='');document.getElementById('bk-cust').value='';}
+  document.getElementById('bk-clash-warn').innerHTML='';
+  document.getElementById('m-booking').classList.add('open');
+}
+function bkAutoContact(){const sel=document.getElementById('bk-cust');document.getElementById('bk-contact').value=sel.options[sel.selectedIndex]?.dataset.contact||'';checkClash();}
+function checkClash(){
+  const car=document.getElementById('bk-car').value,from=document.getElementById('bk-from').value,to=document.getElementById('bk-to').value||from;
+  if(!from||!car)return;
+  const conflicts=bookings.filter((b,i)=>b.car===car&&b.status==='pending'&&i!==bkEditIdx&&datesOverlap(from,to,b.from,b.to||b.from));
+  document.getElementById('bk-clash-warn').innerHTML=conflicts.length?`<div class="clash-alert"><i class="ti ti-alert-triangle"></i>Clash with: <strong>${conflicts.map(b=>b.name).join(', ')}</strong></div>`:'';
+}
+async function saveBk(){
+  const sel=document.getElementById('bk-cust');const custId=sel.value;
+  const custObj=customers.find(c=>c.id===custId);
+  const name=custObj?.name||document.getElementById('bk-cust-name').value.trim()||'Unknown';
+  const from=document.getElementById('bk-from').value;if(!from){alert('Date from required.');return;}
+  const bkId=bkEditIdx!=null?bookings[bkEditIdx].id:'BK-'+uid();
+  const data={id:bkId,custId:custId||'',name,contact:document.getElementById('bk-contact').value,car:document.getElementById('bk-car').value,from,to:document.getElementById('bk-to').value,type:document.getElementById('bk-type').value,notes:document.getElementById('bk-notes').value,status:'pending',rentalId:''};
+  if(bkEditIdx!=null){bookings[bkEditIdx]={...bookings[bkEditIdx],...data};await updateRow('bookings',bkId,data);}
+  else{bookings.unshift(data);await pushRow('bookings',data);}
+  closeModal('m-booking');bkEditIdx=null;renderBks();initDash();
+}
+async function cancelBk(i){
+  if(!confirm('Cancel this booking?'))return;
+  bookings[i].status='cancelled';
+  await updateRow('bookings',bookings[i].id,bookings[i]);
+  renderBks();initDash();
+}
+async function convertBk(i){
+  const b=bookings[i];const cust=customers.find(c=>c.id===b.custId);
+  const from=b.from,to=b.to||b.from;const days=Math.max(0,Math.round((new Date(to)-new Date(from))/86400000));
+  const r=rate(b.type);const total=days*r;
+  const newId='R-'+uid();
+  const rental={id:newId,cid:b.custId||'',name:b.name,contact:b.contact,plate:b.car,out:toEx(from),ret:toEx(to),days,rate:r,total,deposit:0,balance:total,staff:'',notes:'From booking '+b.id};
+  rentals.unshift(rental);
+  if(cust){cust.rentals=Number(cust.rentals)+1;await updateRow('customers',cust.id,cust);}
+  bookings[i].status='used';bookings[i].rentalId=newId;
+  await pushRow('rentals',rental);
+  await updateRow('bookings',bookings[i].id,bookings[i]);
+  alert('Rental '+newId+' created! Edit it to add deposit.');
+  renderBks();initDash();
+}
+function bkQuot(i){pendingDoc={type:'quotation',bkIdx:i};nav('quotation',null);}
+
+// ---- RENTALS ----
+function renderRentals(){
+  const q=(document.getElementById('r-search')?.value||'').toLowerCase();
+  const f=document.getElementById('r-filter')?.value||'';
+  let data=[...rentals];
+  if(q)data=data.filter(r=>(r.name+r.id+r.plate).toLowerCase().includes(q));
+  if(f==='out')data=data.filter(r=>r.balance>0);if(f==='settled')data=data.filter(r=>r.balance<=0);
+  document.getElementById('r-tbody').innerHTML=data.length?data.map(r=>`<tr>
+    <td style="font-weight:600;color:var(--navy)">${r.id}</td>
+    <td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="width:26px;height:26px;font-size:10px">${ini(r.name)}</div>${r.name.split(' ').slice(0,2).join(' ')}</div></td>
+    <td><span class="badge b-navy">${r.plate||'—'}</span></td>
+    <td style="font-size:12.5px">${fD(r.out)}</td><td style="font-size:12.5px">${fD(r.ret)}</td>
+    <td style="text-align:center">${r.days}</td>
+    <td style="font-weight:500">${r.total.toLocaleString()} ${cur()}</td>
+    <td>${r.balance<0?`<span class="badge b-success">+${Math.abs(r.balance).toLocaleString()}</span>`:r.balance>0?`<span class="badge b-danger">${r.balance.toLocaleString()}</span>`:'<span class="badge b-gray">0</span>'}</td>
+    <td style="font-size:12px;color:var(--text-muted)">${r.notes||''}</td>
+    <td><button class="btn btn-xs btn-outline" onclick="openEditModal('${r.id}')"><i class="ti ti-edit"></i>Edit</button></td>
+  </tr>`).join(''):'<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted)">No rentals found</td></tr>';
+}
+function openEditModal(rid){
+  const r=rentals.find(x=>x.id===rid);if(!r)return;
+  editingRid=rid;document.getElementById('edit-rid').textContent='· '+rid;
+  document.getElementById('em-name').value=r.name;document.getElementById('em-contact').value=r.contact||'';
+  populateCarDrops();document.getElementById('em-car').value=r.plate||'';
+  document.getElementById('em-type').value=Number(r.rate)===Number(settings.rateHalfDay)?'half':'full';
+  document.getElementById('em-dout').value=toDS(r.out);document.getElementById('em-din').value=toDS(r.ret);
+  document.getElementById('em-dep').value=r.deposit||0;document.getElementById('em-staff').value=r.staff||'';
+  document.getElementById('em-notes').value=r.notes||'';calcEdit();
+  document.getElementById('m-edit').classList.add('open');
+}
+function calcEdit(){
+  const dout=document.getElementById('em-dout').value,din=document.getElementById('em-din').value;
+  const type=document.getElementById('em-type').value,dep=parseInt(document.getElementById('em-dep').value)||0;
+  let days=0;if(dout&&din)days=Math.max(0,Math.round((new Date(din)-new Date(dout))/86400000));
+  const r=rate(type);const total=days*r;
+  document.getElementById('em-d').textContent=days;document.getElementById('em-tot').textContent=total.toLocaleString()+' '+cur();
+  document.getElementById('em-depo').textContent=dep.toLocaleString()+' '+cur();
+  const bal=total-dep;const be=document.getElementById('em-bal');be.textContent=bal.toLocaleString()+' '+cur();be.style.color=bal>0?'var(--danger)':bal<0?'var(--success)':'var(--navy)';
+  return{days,rateVal:r,total,bal};
+}
+async function saveEdit(){
+  const r=rentals.find(x=>x.id===editingRid);if(!r)return;
+  const{days,rateVal,total,bal}=calcEdit();
+  r.name=document.getElementById('em-name').value;r.contact=document.getElementById('em-contact').value;r.plate=document.getElementById('em-car').value;
+  r.out=toEx(document.getElementById('em-dout').value);r.ret=toEx(document.getElementById('em-din').value);
+  r.days=days;r.rate=rateVal;r.total=total;r.deposit=parseInt(document.getElementById('em-dep').value)||0;r.balance=bal;
+  r.staff=document.getElementById('em-staff').value;r.notes=document.getElementById('em-notes').value;
+  await updateRow('rentals',r.id,r);
+  closeModal('m-edit');renderRentals();editingRid=null;
+}
+
+// ---- CUSTOMERS ----
+function renderCusts(){
+  const q=(document.getElementById('c-search')?.value||'').toLowerCase();
+  let data=q?customers.filter(c=>(c.name+c.contact+c.email).toLowerCase().includes(q)):customers;
+  document.getElementById('c-tbody').innerHTML=data.length?data.map(c=>`<tr>
+    <td style="color:var(--text-muted)">${c.id}</td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">${ini(c.name)}</div><span style="font-weight:500">${c.name}</span></div></td>
+    <td style="font-size:12.5px">${c.contact||'—'}</td><td style="font-size:12.5px;color:var(--navy-light)">${c.email||'—'}</td>
+    <td style="text-align:center"><span class="badge b-navy">${c.rentals}</span></td>
+    <td><button class="btn btn-xs btn-ghost" onclick="viewCustHist('${c.id}')">History</button></td>
+  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">No customers yet</td></tr>';
+}
+function viewCustHist(cid){nav('rentals',null);document.getElementById('r-search').value=customers.find(c=>c.id===cid)?.name||'';renderRentals();}
+async function saveCust(){
+  const name=document.getElementById('cm-name').value.trim();if(!name){alert('Name required.');return;}
+  const newId='C-'+uid();
+  const cust={id:newId,name,contact:document.getElementById('cm-contact').value,email:document.getElementById('cm-email').value,address:document.getElementById('cm-addr').value,license:document.getElementById('cm-lic').value,rentals:0};
+  customers.push(cust);
+  await pushRow('customers',cust);
+  closeModal('m-cust');['cm-name','cm-contact','cm-email','cm-lic','cm-addr'].forEach(id=>document.getElementById(id).value='');
+  renderCusts();populateCustDrops();
+}
+
+// ---- EXPENSES ----
+function renderExp(){
+  const cats={};expenses.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+Number(e.amt);});
+  const tot=expenses.reduce((s,e)=>s+Number(e.amt),0);
+  const totalRev=rentals.reduce((s,r)=>s+r.total,0);
+  document.getElementById('e-tot').textContent=tot.toLocaleString();
+  document.getElementById('e-prof').textContent=(totalRev-tot).toLocaleString();
+  const top=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];document.getElementById('e-topcat').textContent=top?top[0]:'—';
+  const mx=top?top[1]:1;
+  document.getElementById('e-cats').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`<div class="exp-bar-row"><div class="exp-bar-label">${c}</div><div class="exp-bar-track"><div class="exp-bar-fill" style="width:${Math.round(a/mx*100)}%"></div></div><div class="exp-bar-val">${a.toLocaleString()} ${cur()}</div></div>`).join('')||'<div class="empty-state"><i class="ti ti-chart-bar"></i><p>No expenses yet</p></div>';
+  document.getElementById('e-recent').innerHTML=[...expenses].sort((a,b)=>b.date>a.date?1:-1).slice(0,5).map(e=>`<div class="mini-item"><div><div class="mini-item-name">${e.desc}</div><div class="mini-item-sub">${e.date} · <span class="badge b-gray" style="font-size:10.5px;padding:1px 5px">${e.cat}</span></div></div><span style="font-weight:600;font-size:13px">${Number(e.amt).toLocaleString()} ${cur()}</span></div>`).join('')||'<div class="empty-state"><i class="ti ti-receipt"></i><p>No expenses yet</p></div>';
+  document.getElementById('e-tbody').innerHTML=[...expenses].sort((a,b)=>b.date>a.date?1:-1).map(e=>`<tr><td>${e.date}</td><td>${e.desc}</td><td><span class="badge b-gray">${e.cat}</span></td><td>${e.car||'—'}</td><td style="font-weight:600">${Number(e.amt).toLocaleString()} ${cur()}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted)">No expenses</td></tr>';
+}
+function openExpModal(){document.getElementById('ex-date').value=new Date().toISOString().split('T')[0];populateCarDrops();document.getElementById('m-expense').classList.add('open');}
+async function saveExp(){
+  const desc=document.getElementById('ex-desc').value.trim(),amt=parseInt(document.getElementById('ex-amt').value)||0;
+  if(!desc||!amt){alert('Description and amount required.');return;}
+  const exp={id:'E-'+uid(),date:document.getElementById('ex-date').value,desc,cat:document.getElementById('ex-cat').value,car:document.getElementById('ex-car').value,amt};
+  expenses.unshift(exp);
+  await pushRow('expenses',exp);
+  closeModal('m-expense');['ex-desc','ex-amt'].forEach(id=>document.getElementById(id).value='');renderExp();
+}
+
+// ---- NEW RENTAL ----
+function initNR(){populateCustDrops();populateCarDrops();document.getElementById('nr-dout').value=new Date().toISOString().split('T')[0];calcNR();}
+function nrAutoFill(){const sel=document.getElementById('nr-cust');document.getElementById('nr-contact').value=sel.options[sel.selectedIndex]?.dataset.contact||'';calcNR();}
+function calcNR(){
+  const dout=document.getElementById('nr-dout').value,din=document.getElementById('nr-din').value;
+  const type=document.getElementById('nr-type').value,dep=parseInt(document.getElementById('nr-dep').value)||0;
+  const r=rate(type);let days=0;if(dout&&din)days=Math.max(0,Math.round((new Date(din)-new Date(dout))/86400000));
+  const total=days*r;
+  document.getElementById('nr-d').textContent=days;
+  document.getElementById('nr-rate').textContent=r.toLocaleString()+' '+cur()+'/day';
+  document.getElementById('nr-tot').textContent=total?total.toLocaleString()+' '+cur():'—';
+  document.getElementById('nr-depo').textContent=dep?dep.toLocaleString()+' '+cur():'—';
+  const bal=total-dep;const be=document.getElementById('nr-bal');be.textContent=total?bal.toLocaleString()+' '+cur():'—';be.style.color=bal>0?'var(--danger)':bal<0?'var(--success)':'var(--navy)';
+  return{days,rateVal:r,total,bal};
+}
+async function saveNR(){
+  const sel=document.getElementById('nr-cust');const custId=sel.value;const cust=customers.find(c=>c.id===custId);
+  const name=cust?.name||document.getElementById('nr-cust-name').value.trim()||'Unknown';
+  const dout=document.getElementById('nr-dout').value;if(!dout){alert('Date out required.');return;}
+  const{days,rateVal,total,bal}=calcNR();const dep=parseInt(document.getElementById('nr-dep').value)||0;
+  const newId='R-'+uid();
+  const rental={id:newId,cid:custId||'',name,contact:document.getElementById('nr-contact').value,plate:document.getElementById('nr-car').value,out:toEx(dout),ret:toEx(document.getElementById('nr-din').value),days,rate:rateVal,total,deposit:dep,balance:bal,staff:document.getElementById('nr-staff').value,notes:document.getElementById('nr-notes').value};
+  rentals.unshift(rental);
+  if(cust){cust.rentals=Number(cust.rentals)+1;await updateRow('customers',cust.id,cust);}
+  await pushRow('rentals',rental);
+  alert('Rental '+newId+' saved!');nav('rentals',null);
+}
+function buildDoc(docType){
+  const sel=document.getElementById('nr-cust');const custId=sel.value;const cust=customers.find(c=>c.id===custId);
+  const{days,rateVal,total,bal}=calcNR();const dep=parseInt(document.getElementById('nr-dep').value)||0;
+  pendingDoc={type:docType,data:{id:'DRAFT',name:cust?.name||document.getElementById('nr-cust-name').value||'Customer',contact:document.getElementById('nr-contact').value,plate:document.getElementById('nr-car').value,outStr:document.getElementById('nr-dout').value,retStr:document.getElementById('nr-din').value||'',days,rate:rateVal,total,deposit:dep,balance:bal}};
+  nav(docType,null);
+}
+
+// ---- DOCUMENTS ----
+function initDocSel(docType){
+  const rOpts='<option value="">— select rental —</option>'+rentals.map(r=>`<option value="${r.id}">${r.id} · ${r.name.split(' ')[0]} · ${fD(r.out)}</option>`).join('');
+  if(docType==='invoice'){const el=document.getElementById('inv-sel');if(el)el.innerHTML=rOpts;}
+  else{const el=document.getElementById('quot-r-sel');if(el)el.innerHTML=rOpts;const bk=document.getElementById('quot-bk-sel');if(bk)bk.innerHTML='<option value="">— from booking —</option>'+bookings.filter(b=>b.status==='pending').map((b,i)=>`<option value="${i}">${b.name} · ${b.car} · ${b.from}</option>`).join('');}
+  if(pendingDoc&&pendingDoc.type===docType){
+    if(pendingDoc.bkIdx!=null){const b=bookings[pendingDoc.bkIdx];const days=b.to?Math.max(0,Math.round((new Date(b.to)-new Date(b.from))/86400000)):1;const r=rate(b.type);const total=days*r;renderDoc({id:'QUOT-'+b.id,name:b.name,contact:b.contact,plate:b.car,outStr:b.from,retStr:b.to||'',days,rate:r,total,deposit:0,balance:total},docType);}
+    else if(pendingDoc.data)renderDoc(pendingDoc.data,docType);
+    pendingDoc=null;
+  }
+}
+function loadDocSel(docType){
+  const id=document.getElementById(docType==='invoice'?'inv-sel':'quot-r-sel')?.value;const r=rentals.find(x=>x.id===id);if(!r)return;
+  renderDoc({id:r.id,name:r.name,contact:r.contact,plate:r.plate,outStr:fD(r.out),retStr:fD(r.ret),days:r.days,rate:r.rate,total:r.total,deposit:r.deposit,balance:r.balance},docType);
+}
+function loadDocFromBk(){
+  const idx=parseInt(document.getElementById('quot-bk-sel')?.value);if(isNaN(idx))return;
+  const b=bookings[idx];const days=b.to?Math.max(0,Math.round((new Date(b.to)-new Date(b.from))/86400000)):1;const r=rate(b.type);
+  renderDoc({id:'QUOT-'+b.id,name:b.name,contact:b.contact,plate:b.car,outStr:b.from,retStr:b.to||'',days,rate:r,total:days*r,deposit:0,balance:days*r},'quotation');
+}
+function renderDoc(d,docType){
+  const areaId=docType==='invoice'?'inv-area':'quot-area';const contentId=docType==='invoice'?'inv-content':'quot-content';
+  const isInv=docType==='invoice';const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  const balCol=d.balance>0?'var(--danger)':d.balance<0?'var(--success)':'var(--navy)';
+  document.getElementById(areaId).innerHTML=`<div class="doc-page" id="${contentId}">
+  <div class="doc-top">
+    <div><div class="doc-brand-name"><i class="ti ti-car"></i>${settings.bizName||'Car Rental'}</div><div class="doc-brand-sub">${[settings.location,settings.phone?'Tel: '+settings.phone:''].filter(Boolean).join(' · ')}</div></div>
+    <div><div class="doc-type-name">${isInv?'INVOICE':'QUOTATION'}</div><div class="doc-type-ref">Ref: <strong style="color:rgba(255,255,255,.8)">${d.id}</strong><br>${today}</div></div>
+  </div>
+  <div class="doc-body">
+    <div class="doc-sec-label">Bill to</div>
+    <div class="doc-bill-box"><div class="doc-bill-name">${d.name}</div>${d.contact?`<div style="font-size:12px;color:var(--text-secondary);margin-top:2px">${d.contact}</div>`:''}</div>
+    <div class="doc-sec-label">Rental details</div>
+    <div class="doc-line"><span>Car</span><span class="val">${d.plate||'—'}</span></div>
+    <div class="doc-line"><span>Date out</span><span class="val">${d.outStr}</span></div>
+    <div class="doc-line"><span>Date returned</span><span class="val">${d.retStr||'—'}</span></div>
+    <div class="doc-line"><span>Days</span><span class="val">${d.days}</span></div>
+    <div class="doc-line"><span>Rate</span><span class="val">${Number(d.rate||0).toLocaleString()} ${cur()} /day</span></div>
+    <div class="doc-total-box">
+      <div class="doc-total-row grand"><span>Total</span><span>${Number(d.total||0).toLocaleString()} ${cur()}</span></div>
+      ${isInv?`<div class="doc-total-row" style="margin-top:6px"><span>Deposit paid</span><span>${Number(d.deposit||0).toLocaleString()} ${cur()}</span></div><div class="doc-total-row" style="font-weight:600;font-size:15px;color:${balCol};margin-top:4px"><span>Balance due</span><span>${Number(d.balance||0).toLocaleString()} ${cur()}${d.balance<0?' (overpaid)':''}</span></div>`:`<div style="margin-top:8px;font-size:12px;color:var(--text-muted)">This is a quotation only</div>`}
+    </div>
+  </div>
+  <div class="doc-footer">${settings.bizName||''}${settings.location?' · '+settings.location:''}</div>
+</div>`;
+}
+function printDoc(contentId){
+  const el=document.getElementById(contentId);if(!el){alert('Generate a document first.');return;}
+  const w=window.open('','_blank','width=680,height=860');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${settings.bizName||'Car Rental'}</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;background:white;color:#0B2033}.doc-page{max-width:580px;margin:20px auto;border:1px solid #ddd;border-radius:12px;overflow:hidden}.doc-top{background:#0B2033;padding:20px 26px;display:flex;justify-content:space-between;align-items:flex-start}.doc-brand-name{font-family:'DM Serif Display',serif;font-size:18px;color:white;display:flex;align-items:center;gap:8px}.doc-brand-name i{color:#12C491}.doc-brand-sub{font-size:11px;color:rgba(255,255,255,0.42);margin-top:3px}.doc-type-name{font-family:'DM Serif Display',serif;font-size:22px;color:white;text-align:right}.doc-type-ref{font-size:11.5px;color:rgba(255,255,255,0.48);text-align:right;margin-top:3px}.doc-body{padding:22px 26px}.doc-sec-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8BA3BC;margin:14px 0 7px}.doc-bill-box{background:#F5F0E8;border-radius:8px;padding:11px 14px}.doc-bill-name{font-size:15px;font-weight:600}.doc-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:#4A6580;border-bottom:1px solid rgba(11,32,51,0.1)}.doc-line:last-of-type{border-bottom:none}.doc-line .val{color:#0B2033;font-weight:500}.doc-total-box{background:#F5F0E8;border-radius:8px;padding:13px 15px;margin-top:11px}.doc-total-row{display:flex;justify-content:space-between;font-size:13px;color:#4A6580;padding:3px 0}.doc-total-row.grand{font-size:17px;font-weight:700;color:#0B2033;border-top:1px solid rgba(11,32,51,0.15);padding-top:9px;margin-top:5px}.doc-footer{background:#F5F0E8;padding:12px 26px;border-top:1px solid rgba(11,32,51,0.1);font-size:12px;color:#8BA3BC;text-align:center}@media print{@page{margin:8mm}.doc-page{margin:0;border:none;border-radius:0}}</style></head><body><div class="doc-page">${el.innerHTML}</div><script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.close();
+}
+
+// ---- FLEET ----
+function initFleet(){
+  document.getElementById('fl-cards').innerHTML=cars.length?cars.map(c=>{
+    const cr=rentals.filter(r=>r.plate===c.plate);const rev=cr.reduce((s,r)=>s+r.total,0);const last=cr.filter(r=>r.ret).sort((a,b)=>b.ret-a.ret)[0];const booked=bookings.some(b=>b.car===c.plate&&b.status==='pending');
+    return`<div class="fleet-card"><div class="fleet-card-header"><div><div class="fleet-card-plate">${c.plate}</div><div class="fleet-card-model">${c.model||''} ${c.year?'· '+c.year:''}</div></div><span class="badge ${booked?'b-warning':'b-success'}">${booked?'Booked':'Available'}</span></div><div class="fleet-card-body"><div class="fleet-stat"><span class="fleet-stat-label">Total rentals</span><span class="fleet-stat-val">${cr.length}</span></div><div class="fleet-stat"><span class="fleet-stat-label">Revenue</span><span class="fleet-stat-val">${rev.toLocaleString()} ${cur()}</span></div><div class="fleet-stat"><span class="fleet-stat-label">Last returned</span><span class="fleet-stat-val">${last?fD(last.ret):'—'}</span></div></div></div>`;
+  }).join(''):'<div style="grid-column:1/-1"><div class="empty-state"><i class="ti ti-car-garage"></i><p>Add cars in Settings</p></div></div>';
+  const tabs=document.getElementById('fl-tabs');
+  tabs.innerHTML=cars.map((c,i)=>`<button class="pill-tab${i===0?' active':''}" id="ft-${c.plate}" onclick="showFlTab('${c.plate}')">${c.plate}</button>`).join('');
+  if(cars.length)showFlTab(cars[0].plate);
+}
+function showFlTab(plate){
+  document.querySelectorAll('#fl-tabs .pill-tab').forEach(t=>t.classList.remove('active'));const tb=document.getElementById('ft-'+plate);if(tb)tb.classList.add('active');
+  const data=rentals.filter(r=>r.plate===plate);
+  document.getElementById('fl-hist').innerHTML=data.length?`<table><thead><tr><th>ID</th><th>Customer</th><th>Date Out</th><th>Date In</th><th>Days</th><th>Total</th><th>Balance</th></tr></thead><tbody>${data.map(r=>`<tr><td style="font-weight:600;color:var(--navy)">${r.id}</td><td>${r.name.split(' ').slice(0,2).join(' ')}</td><td style="font-size:12.5px">${fD(r.out)}</td><td style="font-size:12.5px">${fD(r.ret)}</td><td style="text-align:center">${r.days}</td><td style="font-weight:500">${r.total.toLocaleString()} ${cur()}</td><td>${r.balance<0?`<span class="badge b-success">+${Math.abs(r.balance).toLocaleString()}</span>`:r.balance>0?`<span class="badge b-danger">${r.balance.toLocaleString()}</span>`:'<span class="badge b-gray">0</span>'}</td></tr>`).join('')}</tbody></table>`:'<div style="padding:30px;text-align:center;color:var(--text-muted)">No rentals for this car yet</div>';
+}
+
+// ---- SETTINGS ----
+function initSettings(){
+  document.getElementById('st-bizname').value=settings.bizName||'';
+  document.getElementById('st-location').value=settings.location||'';
+  document.getElementById('st-phone').value=settings.phone||'';
+  document.getElementById('st-currency').value=settings.currency||'VT';
+  document.getElementById('st-rate-full').value=settings.rateFullDay||12000;
+  document.getElementById('st-rate-half').value=settings.rateHalfDay||15000;
+  renderCarsTable();
+}
+async function saveSettings(){
+  settings.bizName=document.getElementById('st-bizname').value.trim()||'Car Rental';
+  settings.location=document.getElementById('st-location').value.trim();
+  settings.phone=document.getElementById('st-phone').value.trim();
+  settings.currency=document.getElementById('st-currency').value.trim()||'VT';
+  settings.rateFullDay=parseInt(document.getElementById('st-rate-full').value)||12000;
+  settings.rateHalfDay=parseInt(document.getElementById('st-rate-half').value)||15000;
+  settings.carsJson=JSON.stringify(cars);
+  await api({action:'settings_write',data:settings});
+  updateBrandUI();alert('Settings saved!');
+}
+function renderCarsTable(){
+  document.getElementById('cars-tbody').innerHTML=cars.length?cars.map((c,i)=>`<tr><td style="font-weight:600">${c.plate}</td><td>${c.model||'—'}</td><td>${c.year||'—'}</td><td><button class="btn btn-xs btn-danger-soft" onclick="deleteCar(${i})"><i class="ti ti-trash"></i></button></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-muted)">No cars yet</td></tr>';
+}
+function openAddCarModal(){document.getElementById('m-car').classList.add('open');}
+async function saveCar(){
+  const plate=document.getElementById('car-plate').value.trim();if(!plate){alert('Plate required.');return;}
+  if(cars.find(c=>c.plate===plate)){alert('Car already exists.');return;}
+  cars.push({plate,model:document.getElementById('car-model').value.trim(),year:document.getElementById('car-year').value.trim()});
+  settings.carsJson=JSON.stringify(cars);
+  await api({action:'settings_write',data:settings});
+  closeModal('m-car');['car-plate','car-model','car-year'].forEach(id=>document.getElementById(id).value='');
+  renderCarsTable();populateCarDrops();
+}
+async function deleteCar(i){
+  if(!confirm('Remove this car?'))return;
+  cars.splice(i,1);settings.carsJson=JSON.stringify(cars);
+  await api({action:'settings_write',data:settings});
+  renderCarsTable();populateCarDrops();
+}
+
+// ---- AUTO-RELOAD every 30 seconds ----
+setInterval(async () => {
+  if (!API_URL || document.getElementById('connect-screen').style.display === 'none' === false) return;
+  try {
+    const data = await api({action:'read'});
+    rentals = (data.rentals||[]).map(r=>({...r,out:Number(r.out)||0,ret:Number(r.ret)||0,days:Number(r.days)||0,rate:Number(r.rate)||0,total:Number(r.total)||0,deposit:Number(r.deposit)||0,balance:Number(r.balance)||0}));
+    customers = (data.customers||[]).map(c=>({...c,rentals:Number(c.rentals)||0}));
+    expenses = (data.expenses||[]).map(e=>({...e,amt:Number(e.amt)||0}));
+    bookings = data.bookings||[];
+    const activeSection = document.querySelector('.section.active')?.id?.replace('s-','');
+    if(activeSection) ({dashboard:initDash,bookings:renderBks,rentals:renderRentals,customers:renderCusts,expenses:renderExp,fleet:initFleet})[activeSection]?.();
+  } catch(e) {}
+}, 30000);
+
+// ---- INIT ----
+if (API_URL) {
+  connectToSheet();
+  document.getElementById('api-url-input').value = API_URL;
+}
+</script>
+</body>
+</html>
